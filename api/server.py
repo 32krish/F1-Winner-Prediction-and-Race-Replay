@@ -87,6 +87,8 @@ app.add_middleware(
 
     ],
 
+    allow_origin_regex=r"https://f1-winner-prediction-and-race-replay-[a-z0-9-]+\.vercel\.app",
+
     allow_credentials=True,
 
     allow_methods=["*"],
@@ -1467,3 +1469,4 @@ def stop_replay():
         "status": "stopped",
         "message": "Replay stopped successfully.",
     }
+
