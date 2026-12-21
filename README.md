@@ -1,87 +1,250 @@
-# F1 Winner Prediction & Race Replay System
+# 🏎️ F1 Winner Prediction & Race Replay System
 
-An end-to-end Formula 1 analytics and prediction platform combining machine learning, historical race data, lap-by-lap race simulation, and interactive race visualization.
+<div align="center">
 
-The system integrates **FastF1, Python, scikit-learn, PyTorch, FastAPI, React, and Vite** to analyze Formula 1 performance, estimate race-winner probabilities, simulate race scenarios, and replay race progress.
+### Predict. Simulate. Replay.
 
-## Project Overview
+**An End-to-End Formula 1 Analytics, Machine Learning & Race Simulation Platform**
 
-The project supports two primary workflows:
+Combining historical F1 data, machine learning, lap-by-lap simulation, and interactive race visualization.
 
-### 1. Official Historical Race Analysis
-- Retrieves completed Formula 1 race data using FastF1.
+<br/>
+
+![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?style=for-the-badge&logo=fastapi&logoColor=white)
+![React](https://img.shields.io/badge/React-Frontend-61DAFB?style=for-the-badge&logo=react&logoColor=black)
+![Machine Learning](https://img.shields.io/badge/Machine-Learning-orange?style=for-the-badge)
+![PyTorch](https://img.shields.io/badge/PyTorch-Deep%20Learning-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)
+![License](https://img.shields.io/badge/License-Not%20Specified-lightgrey?style=for-the-badge)
+
+[Project Overview](#-project-overview) ·
+[Features](#-key-features) ·
+[Architecture](#-system-architecture) ·
+[Analytics](#-race-analytics) ·
+[Installation](#-installation--setup)
+
+</div>
+
+---
+
+## 📌 Project Overview
+
+Formula 1 is a sport where race outcomes depend on multiple interacting factors, including driver performance, constructor strength, qualifying position, tire degradation, pit-stop strategy, weather, and unpredictable race events.
+
+This project explores these factors through an integrated **Formula 1 Winner Prediction & Race Replay System**.
+
+It combines machine learning, deep learning, historical race data, stochastic simulation, and interactive visualization to analyze races and explore possible outcomes.
+
+### Two Primary Workflows
+
+<table>
+<tr>
+<td width="50%">
+
+### 🏁 01. Official Historical Analysis
+
+- Retrieves completed race data using FastF1.
 - Uses official race classifications and lap records.
-- Displays historical race standings, including finished, lapped, and retired drivers.
-- Supports telemetry-driven historical race replay.
+- Displays historical race standings.
+- Supports telemetry-driven historical replay.
+- Handles finished, lapped, and retired drivers.
 
-### 2. Winner Prediction & Race Simulation
-- Estimates race-winner probabilities using a machine learning model.
-- Analyzes driver, constructor, track, grid, and performance-related features.
+</td>
+<td width="50%">
+
+### 🧠 02. Prediction & Simulation
+
+- Estimates race-winner probabilities.
+- Analyzes driver and constructor performance.
 - Simulates races lap by lap.
-- Models tire degradation, pit strategies, overtaking, weather variation, and safety-car scenarios.
-- Generates simulated race standings and analytics.
+- Models tire degradation and pit strategies.
+- Explores different race scenarios.
 
-## Key Features
+</td>
+</tr>
+</table>
 
-- **Machine Learning Winner Prediction:** Race-level winner probability estimation using scikit-learn.
-- **Lap Dynamics Modeling:** PyTorch LSTM model for lap-time and race-event-related predictions.
-- **Historical F1 Data:** Integration with FastF1 for official race classifications and telemetry.
-- **Race Simulation Engine:** Stochastic race simulation with tire wear, pit stops, overtaking, weather, and safety-car logic.
-- **Interactive Web Dashboard:** React-based frontend for accessing project functionality.
-- **Browser-Based Race Replay:** Canvas-based visualization of race progress and driver positions.
-- **FastAPI Backend:** REST API connecting the frontend with prediction, analytics, and replay functionality.
-- **Race Analytics:** Visual reports covering lap times, tire degradation, positions, and winner probabilities.
-- **Desktop Visualization:** Existing Python Arcade-based race visualization.
+> **Important:** Historical race results come from official FastF1 classification data when available. Simulated results represent hypothetical scenarios, not official race outcomes.
 
-## System Architecture
+---
 
-```text
-             Formula 1 Data
-                   |
-                FastF1
-                   |
-          Data Collection
-                   |
-           Data Preprocessing
-                   |
-          Machine Learning
-             /       \
-            /         \
-   Winner Model    Lap-Time Model
-            \         /
-             \       /
-           Race Simulator
-                  |
-          FastAPI Backend
-                  |
-          React + Vite UI
-                  |
-       Interactive Dashboard
-                  |
-          Browser Race Replay
+## ✨ Key Features
+
+| Feature | Description |
+|---|---|
+| 🧠 Winner Prediction | Machine learning-based race-winner probability estimation. |
+| 📈 Lap Dynamics | LSTM-based lap-time and race-event-related predictions. |
+| 🏁 Historical Analysis | Official Formula 1 race classifications through FastF1. |
+| 🏎️ Race Simulation | Lap-by-lap race simulation with stochastic variation. |
+| 🛞 Tire Strategy | Tire wear, degradation and pit-stop behavior. |
+| 🌦️ Race Conditions | Weather variation and safety-car scenarios. |
+| 📊 Analytics | Race performance charts and probability visualizations. |
+| 🌐 Web Dashboard | React-based application connected through FastAPI. |
+| 🎮 Race Replay | Browser Canvas and Python Arcade visualization workflows. |
+
+---
+
+## 🏗️ System Architecture
+
+The project follows a modular architecture that separates data collection, preprocessing, modeling, simulation, backend services, and visualization.
+
+```mermaid
+flowchart TD
+    A["🏁 Formula 1 Data"] --> B["FastF1 Data Collection"]
+    B --> C["Data Preprocessing"]
+    C --> D["Feature Engineering"]
+
+    D --> E["Winner Prediction Model"]
+    D --> F["LSTM Lap Dynamics Model"]
+
+    E --> G["Race Simulation Engine"]
+    F --> G
+
+    G --> H["Race Results & Analytics"]
+
+    H --> I["FastAPI Backend"]
+    I --> J["React + Vite Frontend"]
+
+    J --> K["Interactive Dashboard"]
+    J --> L["Browser Race Replay"]
+
+    H --> M["Python Arcade Visualization"]
 ```
 
-The Python command-line application and desktop Arcade visualization are also available as separate execution workflows.
+### Technology Stack
 
-## Technology Stack
-
-| Category | Technologies |
+| Layer | Technologies |
 |---|---|
-| Programming | Python, JavaScript |
 | Data Collection | FastF1 |
 | Data Processing | Pandas, NumPy |
 | Machine Learning | Scikit-learn |
 | Deep Learning | PyTorch, LSTM |
+| Simulation | Python, NumPy |
 | Backend | FastAPI, Uvicorn |
-| Frontend | React, Vite |
+| Frontend | React, Vite, JavaScript |
 | Visualization | Matplotlib, Arcade, HTML Canvas |
-| Model Storage | Joblib, PyTorch |
+| Model Persistence | Joblib, PyTorch |
 | Version Control | Git, GitHub |
 
-## Project Structure
+---
+
+## 🤖 Machine Learning Models
+
+### 1. Race Winner Prediction
+
+A scikit-learn classification pipeline estimates the probability of each driver winning a race.
+
+**Feature groups:**
+
+- Driver historical performance
+- Constructor performance
+- Starting grid position
+- Track characteristics
+- Weather conditions
+- Tire degradation-related features
+
+**Modeling pipeline:**
+
+- Missing-value imputation
+- Numerical feature standardization
+- Categorical feature encoding
+- Random Forest / Gradient Boosting classification
+- Race-level winner probability estimation
+
+### 2. Lap Dynamics Prediction
+
+A PyTorch LSTM model analyzes sequential lap-level features.
+
+**Prediction targets include:**
+
+- Next lap time
+- Pit-stop probability
+- Overtaking probability
+- Tire degradation impact
+
+The race simulator combines model predictions with race-behavior logic to generate simulated lap-by-lap scenarios.
+
+---
+
+## 🏎️ Race Simulation Engine
+
+The simulation engine explores how different race conditions influence race progression.
+
+| Simulation Component | Purpose |
+|---|---|
+| Tire Degradation | Models tire wear over race distance. |
+| Pit Strategy | Simulates pit-stop decisions and pit loss. |
+| Overtaking | Models DRS-style overtaking probability. |
+| Weather | Introduces weather variation into scenarios. |
+| Safety Car | Simulates safety-car phases. |
+| Race Events | Tracks important events during simulation. |
+| Final Standings | Produces simulated race classifications. |
+
+The simulator uses stochastic variation to explore different possible race outcomes.
+
+---
+
+## 📊 Race Analytics
+
+The system generates visual analytics to examine race performance, lap progression, driver positions, tire behavior, and winner probabilities.
+
+### Lap Time Comparison
+
+![Lap Time Comparison](artifacts/plots/lap_time_comparison.png)
+
+### Lap Time Progression
+
+![Lap Time Progression](artifacts/plots/lap_time_progression.gif)
+
+### Position Evolution
+
+![Position Evolution](artifacts/plots/position_evolution.gif)
+
+### Position vs Lap
+
+![Position vs Lap](artifacts/plots/position_vs_lap.png)
+
+### Tire Degradation
+
+![Tire Degradation](artifacts/plots/tire_degradation.png)
+
+### Winner Probability
+
+![Winner Probability](artifacts/plots/winner_probability.png)
+
+---
+
+## 🎮 Race Visualization
+
+The project contains two visualization workflows.
+
+### Browser-Based Visualization
+
+The React frontend provides:
+
+- Interactive dashboard
+- Driver information components
+- Race analytics pages
+- Canvas-based race replay
+
+### Python Arcade Visualization
+
+The desktop visualization includes:
+
+- Telemetry-driven track geometry
+- Moving cars with team colors
+- Live leaderboard
+- Lap counter and event feed
+- Minimap and replay controls
+
+The track-building workflow uses real FastF1 positional telemetry rather than manually drawn generic circuits.
+
+---
+
+## 📁 Project Structure
 
 ```text
-f1_prediction_project/
+F1-Winner-Prediction-and-Race-Replay/
 │
 ├── api/
 │   ├── server.py
@@ -102,12 +265,10 @@ f1_prediction_project/
 │
 ├── frontend/
 │   ├── public/
-│   ├── src/
-│   │   ├── components/
-│   │   ├── pages/
-│   │   └── services/
-│   ├── package.json
-│   └── vite.config.js
+│   └── src/
+│       ├── components/
+│       ├── pages/
+│       └── services/
 │
 ├── models/
 │   ├── winner_model.py
@@ -125,9 +286,11 @@ f1_prediction_project/
 │
 ├── visualization/
 │   ├── arcade_replay.py
+│   ├── arcade_replay_v2.py
 │   ├── arcade_replay_v3.py
 │   ├── track_loader.py
-│   └── track_builder_v2.py
+│   ├── track_builder.py
+│   └── professional_replay.py
 │
 ├── main.py
 ├── requirements.txt
@@ -136,40 +299,32 @@ f1_prediction_project/
 └── RESUME_PROJECT_SUMMARY.md
 ```
 
-## Installation and Setup
+---
+
+## ⚙️ Installation & Setup
 
 ### Prerequisites
 
-- Python 3.11 or later
+- Python 3.11+
 - Node.js and npm
 - Git
-- Internet connection for retrieving uncached FastF1 data
+- Internet connection for uncached FastF1 sessions
 
 ### 1. Clone the Repository
 
-```powershell
+```bash
 git clone https://github.com/32krish/F1-Winner-Prediction-and-Race-Replay.git
 
 cd F1-Winner-Prediction-and-Race-Replay
 ```
 
-### 2. Set Up the Python Backend
-
-Create a virtual environment:
+### 2. Configure Python Environment
 
 ```powershell
 python -m venv .venv
-```
 
-Activate it:
-
-```powershell
 .\.venv\Scripts\Activate.ps1
-```
 
-Install dependencies:
-
-```powershell
 pip install -r requirements.txt
 ```
 
@@ -181,39 +336,35 @@ From the project root:
 python -m uvicorn api.server:app --host 127.0.0.1 --port 8000
 ```
 
-Backend URL:
+Backend:
 
-```text
-http://127.0.0.1:8000
-```
+`http://127.0.0.1:8000`
 
 API documentation:
 
-```text
-http://127.0.0.1:8000/docs
-```
+`http://127.0.0.1:8000/docs`
 
-### 4. Set Up the React Frontend
+### 4. Start the React Frontend
 
 Open another terminal:
 
 ```powershell
 cd frontend
+
 npm install
+
 npm run dev
 ```
 
-Frontend URL:
+Frontend:
 
-```text
-http://localhost:5173
-```
+`http://localhost:5173`
 
-Keep both the backend and frontend running while using the local web application.
+Keep both services running to use the local web application.
 
-## Running the Python Prediction System
+---
 
-The command-line application supports historical analysis, prediction, and simulation independently of the web interface.
+## 🏁 Running the Prediction System
 
 ### Official Historical Race Results
 
@@ -221,13 +372,13 @@ The command-line application supports historical analysis, prediction, and simul
 python main.py --season 2026 --track "Australian Grand Prix" --historical-only --strict-fastf1 --no-visual
 ```
 
-### Launch Historical Race Replay
+### Historical Race Replay
 
 ```powershell
 python main.py --season 2026 --track "Australian Grand Prix" --historical-only --strict-fastf1
 ```
 
-### Winner Prediction and Race Simulation
+### Winner Prediction & Race Simulation
 
 ```powershell
 python main.py --season 2026 --track "Bahrain Grand Prix" --strict-fastf1 --deterministic-grid --eval-mode --seed 42 --no-visual
@@ -239,117 +390,69 @@ python main.py --season 2026 --track "Bahrain Grand Prix" --strict-fastf1 --dete
 python main.py --season 2026 --track "Bahrain Grand Prix" --synthetic-only --deterministic-grid --eval-mode --seed 42 --no-visual
 ```
 
-## Machine Learning Methodology
+---
 
-### Winner Prediction Model
+## 🔌 API Reference
 
-The winner prediction pipeline uses a scikit-learn classification model to estimate the probability of each driver winning a race.
+The FastAPI backend exposes endpoints for prediction, health monitoring, analytics, and replay operations.
 
-Feature groups include:
-
-- Driver historical performance
-- Constructor performance
-- Starting grid position
-- Track characteristics
-- Weather conditions
-- Tire degradation-related features
-
-The preprocessing pipeline includes numerical imputation, categorical encoding, and numerical standardization.
-
-Supported model algorithms include Random Forest and Gradient Boosting.
-
-### Lap Dynamics Model
-
-The lap dynamics model uses a PyTorch LSTM architecture trained on sequential lap-level feature windows.
-
-Its prediction targets include:
-
-- Next lap time
-- Pit-stop probability
-- Overtaking probability
-- Tire degradation impact
-
-The simulation engine combines model outputs with race-behavior logic to generate lap-by-lap scenarios.
-
-## Race Simulation
-
-The simulation engine models several aspects of Formula 1 racing:
-
-- Tire wear and degradation
-- Pit-stop strategy and pit loss
-- DRS-style overtaking probability
-- Weather variation
-- Safety-car phases
-- Race events and final standings
-
-A stochastic simulation approach allows different race scenarios to be explored.
-
-## Visualization and Analytics
-
-The project contains multiple visualization components:
-
-**Web interface**
-- React-based dashboard.
-- Browser-based Canvas race replay.
-- Driver and race information components.
-- Analytics pages.
-
-**Python desktop interface**
-- Arcade-based telemetry-driven track visualization.
-- Moving race cars and team colors.
-- Live leaderboard and lap counter.
-- Event feed, minimap, and replay controls.
-
-**Generated analytics**
-- Lap-time comparison.
-- Lap-time progression.
-- Position evolution.
-- Position versus lap.
-- Tire degradation.
-- Winner probability.
-
-## API Endpoints
-
-The FastAPI backend provides endpoints for health checks, predictions, analytics, and race replay.
-
-| Method | Endpoint | Purpose |
+| Method | Endpoint | Description |
 |---|---|---|
 | GET | `/` | API information |
-| GET | `/api/health` | Backend health check |
+| GET | `/api/health` | Backend health status |
 | GET | `/api/analytics` | Race analytics |
 | POST | `/api/predict` | Winner prediction |
 | POST | `/api/replay/start` | Start replay workflow |
 | POST | `/api/replay/data` | Retrieve replay data |
 | POST | `/api/replay/stop` | Stop replay workflow |
 
-Interactive API documentation is available at `/docs`.
-
-## Accuracy and Limitations
-
-Historical race results are sourced from official FastF1 classification data when available.
-
-Future race predictions are probabilistic estimates, not guaranteed outcomes. Formula 1 results can be affected by crashes, mechanical failures, penalties, weather, strategy decisions, and other unpredictable events.
-
-The simulation represents possible race scenarios rather than official race results.
-
-FastF1 requires internet access for uncached sessions. Desktop Arcade visualization requires a compatible graphics environment.
-
-## Future Improvements
-
-- Improve prediction performance through additional historical race features.
-- Expand race strategy and pit-stop modeling.
-- Enhance browser-based race replay and telemetry visualization.
-- Improve model evaluation and validation.
-- Deploy the web application for public access.
-
-## Author
-
-**Krish Sharma**
-
-B.Tech – Computer Science and Engineering (Big Data Analytics)
-
-GitHub: https://github.com/32krish
+Explore and test endpoints using the interactive Swagger documentation at `/docs`.
 
 ---
 
-*Developed as a Formula 1 analytics, machine learning, and race simulation project.*
+## ⚠️ Accuracy & Limitations
+
+- Historical results depend on official FastF1 data availability.
+- Future race predictions are probability estimates, not guaranteed outcomes.
+- Race simulation results are hypothetical.
+- Real race outcomes can change due to incidents, mechanical failures, penalties, weather, and strategy decisions.
+- FastF1 requires internet access for uncached sessions.
+- Arcade visualization requires a compatible desktop graphics environment.
+
+---
+
+## 🚀 Future Improvements
+
+- Expand historical race feature engineering.
+- Improve winner prediction evaluation.
+- Enhance tire and pit-stop strategy modeling.
+- Add more interactive telemetry analytics.
+- Improve browser-based race replay.
+- Deploy the web application for public access.
+
+---
+
+## 👨‍💻 Author
+
+<div align="center">
+
+### Krish Sharma
+
+B.Tech – Computer Science & Engineering  
+Specialization: Big Data Analytics
+
+[![GitHub](https://img.shields.io/badge/GitHub-32krish-181717?style=for-the-badge&logo=github)](https://github.com/32krish)
+
+[View Repository](https://github.com/32krish/F1-Winner-Prediction-and-Race-Replay)
+
+</div>
+
+---
+
+<div align="center">
+
+**Built with Python, Machine Learning & a passion for Formula 1.** 🏎️
+
+*Thank you for visiting this project!*
+
+</div>
