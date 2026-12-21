@@ -1,5 +1,6 @@
-import { useState, useRef, useEffect } from "react";
+﻿import { useState, useRef, useEffect } from "react";
 import RaceCanvas from "../components/RaceCanvas";
+import { API_BASE_URL } from "../services/api";
 
 function RaceReplay() {
   const replayStartTimeRef = useRef(null);
@@ -44,7 +45,7 @@ function RaceReplay() {
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/api/replay/data",
+        `${API_BASE_URL}/api/replay/data`,
         {
           method: "POST",
           headers: {
@@ -99,7 +100,7 @@ function RaceReplay() {
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/api/replay/stop",
+        `${API_BASE_URL}/api/replay/stop`,
         {
           method: "POST",
         }
@@ -161,7 +162,7 @@ function RaceReplay() {
         <div className="page-title">
 
           <span className="page-icon">
-            🏎️
+            ðŸŽï¸
           </span>
 
           <div>
@@ -214,7 +215,7 @@ function RaceReplay() {
 
           <div className="section-title">
 
-            <span>🏁</span>
+            <span>ðŸ</span>
 
             <div>
               <h2>Replay Configuration</h2>
@@ -319,7 +320,7 @@ function RaceReplay() {
                 : "Start Replay"}
 
               <span>
-                {isStarting ? "⏳" : "▶"}
+                {isStarting ? "â³" : "â–¶"}
               </span>
 
             </button>
@@ -338,7 +339,7 @@ function RaceReplay() {
                   : "Stop Replay"}
 
                 <span>
-                  {isStopping ? "⏳" : "⏹"}
+                  {isStopping ? "â³" : "â¹"}
                 </span>
 
               </button>

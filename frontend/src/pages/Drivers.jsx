@@ -1,6 +1,5 @@
-import React, { useEffect, useState } from "react";
-
-const API_BASE_URL = "http://127.0.0.1:8000";
+﻿import React, { useEffect, useState } from "react";
+import { API_BASE_URL } from "../services/api";
 
 const driverNames = {
   VER: "Max Verstappen",
@@ -130,7 +129,7 @@ function Drivers() {
   if (loading) {
     return (
       <div className="page-placeholder">
-        <h1>🏎️ Drivers</h1>
+        <h1>ðŸŽï¸ Drivers</h1>
         <p>Loading driver analytics...</p>
       </div>
     );
@@ -139,8 +138,8 @@ function Drivers() {
   if (error) {
     return (
       <div className="page-placeholder">
-        <h1>🏎️ Drivers</h1>
-        <p>⚠️ {error}</p>
+        <h1>ðŸŽï¸ Drivers</h1>
+        <p>âš ï¸ {error}</p>
       </div>
     );
   }
@@ -177,7 +176,7 @@ function Drivers() {
       <div className="driver-summary-grid">
 
         <div className="driver-summary-card">
-          <span>🏎️</span>
+          <span>ðŸŽï¸</span>
 
           <div>
             <strong>{drivers.length}</strong>
@@ -186,7 +185,7 @@ function Drivers() {
         </div>
 
         <div className="driver-summary-card">
-          <span>🏆</span>
+          <span>ðŸ†</span>
 
           <div>
             <strong>
@@ -200,7 +199,7 @@ function Drivers() {
         </div>
 
         <div className="driver-summary-card">
-          <span>📊</span>
+          <span>ðŸ“Š</span>
 
           <div>
             <strong>2026</strong>
@@ -209,7 +208,7 @@ function Drivers() {
         </div>
 
         <div className="driver-summary-card">
-          <span>⚡</span>
+          <span>âš¡</span>
 
           <div>
             <strong>ML</strong>
@@ -234,7 +233,7 @@ function Drivers() {
           </div>
 
           <div className="driver-filter">
-            2026 • Austrian Grand Prix
+            2026 â€¢ Austrian Grand Prix
           </div>
 
         </div>
@@ -323,8 +322,8 @@ function Drivers() {
                     }}
                   >
                     {selectedDriver?.driver === driver.driver
-                      ? "Hide Analytics ↑"
-                      : "View Analytics →"}
+                      ? "Hide Analytics â†‘"
+                      : "View Analytics â†’"}
                   </button>
 
                 </div>
@@ -349,7 +348,7 @@ function Drivers() {
                         </h2>
 
                         <p>
-                          {driver.team} • 2026 Austrian Grand Prix
+                          {driver.team} â€¢ 2026 Austrian Grand Prix
                         </p>
 
                       </div>
@@ -359,7 +358,7 @@ function Drivers() {
                         className="close-driver-panel"
                         onClick={() => setSelectedDriver(null)}
                       >
-                        ✕ Close
+                        âœ• Close
                       </button>
 
                     </div>

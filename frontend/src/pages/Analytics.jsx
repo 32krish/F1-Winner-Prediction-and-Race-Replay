@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
-
-const API_BASE_URL = "http://127.0.0.1:8000";
+﻿import { useEffect, useState } from "react";
+import { API_BASE_URL } from "../services/api";
 
 function Analytics() {
   const [analytics, setAnalytics] = useState(null);
@@ -93,7 +92,7 @@ function Analytics() {
   if (loading) {
     return (
       <div className="page-placeholder">
-        <h1>📈 Analytics</h1>
+        <h1>ðŸ“ˆ Analytics</h1>
         <p>Loading F1 analytics...</p>
       </div>
     );
@@ -102,8 +101,8 @@ function Analytics() {
   if (error && !analytics) {
     return (
       <div className="page-placeholder">
-        <h1>📈 Analytics</h1>
-        <p>❌ {error}</p>
+        <h1>ðŸ“ˆ Analytics</h1>
+        <p>âŒ {error}</p>
       </div>
     );
   }
@@ -126,10 +125,10 @@ function Analytics() {
 
       {/* HEADER */}
       <div className="analytics-header">
-        <h1>📈 F1 Race Analytics</h1>
+        <h1>ðŸ“ˆ F1 Race Analytics</h1>
 
         <p>
-          {selectedSeason} {selectedTrack} — lap-by-lap race performance,
+          {selectedSeason} {selectedTrack} â€” lap-by-lap race performance,
           tire degradation, position changes, and winner probability analysis.
         </p>
       </div>
@@ -181,7 +180,7 @@ function Analytics() {
           )}
 
           {predictionError && !predictionLoading && (
-            <p>❌ {predictionError}</p>
+            <p>âŒ {predictionError}</p>
           )}
 
           {prediction && !predictionLoading && (
