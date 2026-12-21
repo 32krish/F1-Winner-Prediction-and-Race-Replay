@@ -1,4 +1,4 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
 # ============================================================
 
@@ -83,6 +83,7 @@ app.add_middleware(
         "http://localhost:5173",
 
         "http://127.0.0.1:5173",
+        "https://f1-winner-prediction-and-race-repla.vercel.app",
 
     ],
 
