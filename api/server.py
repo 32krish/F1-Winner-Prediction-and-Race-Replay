@@ -1370,7 +1370,7 @@ def get_replay_data(request: ReplayRequest):
 
             lap_model = LapTimePredictor.load(
 
-                ARTIFACTS_DIR / "lap_time_model.joblib"
+                ARTIFACTS_DIR / "lap_model.pt"
 
             )
 
