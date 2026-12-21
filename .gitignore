@@ -1,0 +1,53 @@
+# Python environments
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# FastF1 cache
+data/cache/
+
+# Node dependencies
+node_modules/
+frontend/node_modules/
+
+# Frontend build output
+frontend/dist/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Generated project reports
+project_structure.txt
+
+# Generated video intermediates
+media/videos/*/1080p60/partial_movie_files/
+media/videos/test_scene/
+
+# Generated Manim text assets
+media/texts/
+
+# IDE and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Root-level redundant Node configuration
+/package.json
+/package-lock.json
+
+# Temporary test outputs
+/replay_test.json
+/test_position_vs_lap.png
+
+# Generated artifact directory report
+/artifacts/TEXT.md
