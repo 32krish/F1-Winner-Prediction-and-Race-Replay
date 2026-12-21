@@ -8,4 +8,5 @@ joblib>=1.4.0
 tqdm>=4.66.0
 pillow>=10.0.0
 matplotlib>=3.8.0
-torch==2.11.0
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.11.0+cpu
