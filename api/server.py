@@ -11,6 +11,7 @@ from pathlib import Path
 import subprocess
 
 import sys
+import traceback
 
 # ============================================================
 
@@ -966,6 +967,7 @@ def predict_winner(request: PredictionRequest):
 
     except Exception as error:
 
+        traceback.print_exc()
         raise HTTPException(
 
             status_code=500,
