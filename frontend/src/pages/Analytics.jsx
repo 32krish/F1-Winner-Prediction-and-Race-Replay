@@ -36,48 +36,53 @@ function Analytics() {
         setSelectedSeason(storedSeason);
         setSelectedTrack(storedTrack);
 
-        // Load analytics for the currently selected race
-        const analyticsParams = new URLSearchParams({
-          season: storedSeason,
-          track: storedTrack,
-        });
+        // Prepare both requests together so they execute concurrently.
+const analyticsParams = new URLSearchParams({
+  season: storedSeason,
+  track: storedTrack,
+});
 
-        const analyticsResponse = await fetch(
-          `${API_BASE_URL}/api/analytics?${analyticsParams.toString()}`
-        );
+const analyticsRequest = fetch(
+  `${API_BASE_URL}/api/analytics?${analyticsParams.toString()}`
+).then(async (response) => {
+  if (!response.ok) {
+    throw new Error("Failed to load analytics.");
+  }
 
-        if (!analyticsResponse.ok) {
-          throw new Error("Failed to load analytics.");
-        }
+  return response.json();
+});
 
-        const analyticsData = await analyticsResponse.json();
-        setAnalytics(analyticsData.analytics);
+const predictionRequest = fetch(
+  `${API_BASE_URL}/api/predict`,
+  {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      season: Number(storedSeason),
+      track: storedTrack,
+      synthetic_only: storedSynthetic,
+    }),
+  }
+).then(async (response) => {
+  if (!response.ok) {
+    throw new Error("Failed to load winner probabilities.");
+  }
 
-        // Load current winner prediction
-        const predictionResponse = await fetch(
-          `${API_BASE_URL}/api/predict`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              season: Number(storedSeason),
-              track: storedTrack,
-              synthetic_only: storedSynthetic,
-            }),
-          }
-        );
+  return response.json();
+});
 
-        if (!predictionResponse.ok) {
-          throw new Error("Failed to load winner probabilities.");
-        }
+const [analyticsData, predictionData] = await Promise.all([
+  analyticsRequest,
+  predictionRequest,
+]);
 
-        const predictionData = await predictionResponse.json();
+setAnalytics(analyticsData.analytics);
+setPrediction(predictionData);
 
-        setPrediction(predictionData);
-        setPredictionLoading(false);
-        setLoading(false);
+setPredictionLoading(false);
+setLoading(false);
       } catch (err) {
         setError(err.message);
         setPredictionError(err.message);
@@ -317,3 +322,4 @@ function Analytics() {
 }
 
 export default Analytics;
+
