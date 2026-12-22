@@ -368,7 +368,10 @@ def get_analytics(
 
         # ------------------------------------------------------------
 
-        preprocessor = DataPreprocessor(window_size=6)
+        preprocessor = DataPreprocessor(
+            window_size=6,
+            collector=collector,
+        )
 
         prepared = preprocessor.prepare_datasets(
 
