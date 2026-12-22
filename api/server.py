@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 # ============================================================
 
@@ -77,24 +77,30 @@ def get_diagnostics():
     """Return safe deployment diagnostics for reproducibility checks."""
 
     model_path = ARTIFACTS_DIR / "winner_model.joblib"
+    collector_path = (
+        Path(__file__).resolve().parent.parent
+        / "data"
+        / "collector.py"
+    )
 
     model_hash = None
+    collector_hash = None
+    early_abort_code_present = None
 
     if model_path.is_file():
         with model_path.open("rb") as model_file:
-            model_hash = hashlib.sha256(
-                model_file.read()
-            ).hexdigest()
+            model_hash = hashlib.sha256(model_file.read()).hexdigest()
 
-    packages = [
-        "fastf1",
-        "numpy",
-        "pandas",
-        "scikit-learn",
-        "torch",
-        "joblib",
-    ]
+    if collector_path.is_file():
+        collector_content = collector_path.read_bytes()
+        collector_hash = hashlib.sha256(collector_content).hexdigest()
 
+        early_abort_code_present = (
+            b"Aborting FastF1 collection early" in collector_content
+            or b"max_consecutive_failures" in collector_content
+        )
+
+    packages = ["fastf1", "numpy", "pandas", "scikit-learn", "torch", "joblib"]
     package_versions = {}
 
     for package in packages:
@@ -106,16 +112,16 @@ def get_diagnostics():
     return {
         "status": "success",
         "deployment_commit": (
-            __import__("os").environ.get("RENDER_GIT_COMMIT")
-            or "UNAVAILABLE"
+            __import__("os").environ.get("RENDER_GIT_COMMIT") or "UNAVAILABLE"
         ),
         "winner_model_exists": model_path.is_file(),
         "winner_model_sha256": model_hash,
+        "collector_file_exists": collector_path.is_file(),
+        "collector_file_path": str(collector_path),
+        "collector_file_sha256": collector_hash,
+        "early_abort_code_present": early_abort_code_present,
         "package_versions": package_versions,
     }
-
-
-# ============================================================
 
 # CORS CONFIGURATION
 
@@ -1652,4 +1658,3 @@ def stop_replay():
         "status": "stopped",
         "message": "Replay stopped successfully.",
     }
-
