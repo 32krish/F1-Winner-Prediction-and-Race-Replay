@@ -1,7 +1,8 @@
-﻿import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect } from "react";
 import RaceCanvas from "../components/RaceCanvas";
 import { API_BASE_URL } from "../services/api";
 
+import { Flag, Settings2, Play, LoaderCircle, Square } from "lucide-react";
 function RaceReplay() {
   const replayStartTimeRef = useRef(null);
 
@@ -162,7 +163,7 @@ function RaceReplay() {
         <div className="page-title">
 
           <span className="page-icon">
-            ðŸŽï¸
+            <Flag size={22} aria-hidden="true" />
           </span>
 
           <div>
@@ -215,7 +216,7 @@ function RaceReplay() {
 
           <div className="section-title">
 
-            <span>ðŸ</span>
+            <span><Settings2 size={20} aria-hidden="true" /></span>
 
             <div>
               <h2>Replay Configuration</h2>
@@ -319,8 +320,12 @@ function RaceReplay() {
                 ? "Starting..."
                 : "Start Replay"}
 
-              <span>
-                {isStarting ? "â³" : "â–¶"}
+              <span className="button-icon">
+                {isStarting ? (
+                  <LoaderCircle size={16} className="animate-spin" />
+                ) : (
+                  <Play size={16} />
+                )}
               </span>
 
             </button>
@@ -338,8 +343,12 @@ function RaceReplay() {
                   ? "Stopping..."
                   : "Stop Replay"}
 
-                <span>
-                  {isStopping ? "â³" : "â¹"}
+                <span className="button-icon">
+                  {isStopping ? (
+                    <LoaderCircle size={16} className="animate-spin" />
+                  ) : (
+                    <Square size={14} />
+                  )}
                 </span>
 
               </button>

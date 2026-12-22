@@ -64,12 +64,24 @@ def load_track_telemetry(
 
     Uses cached telemetry path when available; otherwise downloads and persists.
     """
-    if fastf1 is None:
-        raise RuntimeError("FastF1 is not installed; cannot load real telemetry track.")
-
     cache_path = TRACK_CACHE_DIR / f"{_slug(track_name)}_telemetry.npz"
+
+    # Load committed telemetry before requiring FastF1.
     if cache_path.exists() and not force_refresh:
-        return _load_cached_track(cache_path, requested_track=track_name)
+        try:
+            return _load_cached_track(cache_path, requested_track=track_name)
+        except Exception as error:
+            LOGGER.warning(
+                "Unable to load cached telemetry for %s: %s",
+                track_name,
+                error,
+            )
+
+    if fastf1 is None:
+        raise RuntimeError(
+            f"No valid cached telemetry found for '{track_name}', "
+            "and FastF1 is unavailable."
+        )
 
     fastf1.Cache.enable_cache(str(CACHE_DIR))
     resolved_season, resolved_event = _resolve_event(track_name, season)
@@ -241,15 +253,25 @@ def _save_cached_track(path: Path, track: TelemetryTrack) -> None:
 
 
 def _load_cached_track(path: Path, requested_track: str) -> TelemetryTrack:
-    """Load telemetry path from local cache."""
-    data = np.load(path, allow_pickle=False)
-    x = data["x"].astype(np.float64)
-    y = data["y"].astype(np.float64)
+    """Load and validate a locally cached telemetry path."""
+    with np.load(path, allow_pickle=False) as data:
+        x = np.asarray(data["x"], dtype=np.float64).copy()
+        y = np.asarray(data["y"], dtype=np.float64).copy()
+        source_event = str(data["source_event"].item())
+        source_season = int(data["source_season"].item())
+
+    if x.ndim != 1 or y.ndim != 1 or x.shape != y.shape:
+        raise ValueError("Cached telemetry coordinates have invalid dimensions.")
+
+    if len(x) < 3 or not np.isfinite(x).all() or not np.isfinite(y).all():
+        raise ValueError("Cached telemetry coordinates are invalid.")
+
     closed_xy = _ensure_closed(np.column_stack([x, y]))
+
     return TelemetryTrack(
         requested_track=requested_track,
-        source_event=str(data["source_event"].item()),
-        source_season=int(data["source_season"].item()),
+        source_event=source_event,
+        source_season=source_season,
         x=closed_xy[:, 0].copy(),
         y=closed_xy[:, 1].copy(),
         closed_xy=closed_xy,

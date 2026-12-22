@@ -1,6 +1,7 @@
-﻿import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { API_BASE_URL } from "../services/api";
 
+import { Users, AlertTriangle, Flag, Trophy, ChartNoAxesCombined } from "lucide-react";
 const driverNames = {
   VER: "Max Verstappen",
   NOR: "Lando Norris",
@@ -129,7 +130,7 @@ function Drivers() {
   if (loading) {
     return (
       <div className="page-placeholder">
-        <h1>ðŸŽï¸ Drivers</h1>
+        <h1><Users size={25} aria-hidden="true" /> Drivers</h1>
         <p>Loading driver analytics...</p>
       </div>
     );
@@ -138,8 +139,8 @@ function Drivers() {
   if (error) {
     return (
       <div className="page-placeholder">
-        <h1>ðŸŽï¸ Drivers</h1>
-        <p>âš ï¸ {error}</p>
+        <h1><Users size={25} aria-hidden="true" /> Drivers</h1>
+        <p><AlertTriangle size={16} aria-hidden="true" /> {error}</p>
       </div>
     );
   }
@@ -176,7 +177,7 @@ function Drivers() {
       <div className="driver-summary-grid">
 
         <div className="driver-summary-card">
-          <span>ðŸŽï¸</span>
+          <span><Flag size={22} aria-hidden="true" /></span>
 
           <div>
             <strong>{drivers.length}</strong>
@@ -185,7 +186,7 @@ function Drivers() {
         </div>
 
         <div className="driver-summary-card">
-          <span>ðŸ†</span>
+          <span><Trophy size={22} aria-hidden="true" /></span>
 
           <div>
             <strong>
@@ -199,7 +200,7 @@ function Drivers() {
         </div>
 
         <div className="driver-summary-card">
-          <span>ðŸ“Š</span>
+          <span><ChartNoAxesCombined size={22} aria-hidden="true" /></span>
 
           <div>
             <strong>2026</strong>
@@ -233,7 +234,7 @@ function Drivers() {
           </div>
 
           <div className="driver-filter">
-            2026 â€¢ Austrian Grand Prix
+            2026 • Austrian Grand Prix
           </div>
 
         </div>
@@ -348,7 +349,7 @@ function Drivers() {
                         </h2>
 
                         <p>
-                          {driver.team} â€¢ 2026 Austrian Grand Prix
+                          {driver.team} • 2026 Austrian Grand Prix
                         </p>
 
                       </div>

@@ -1,6 +1,7 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { API_BASE_URL } from "../services/api";
 
+import { ChartNoAxesCombined } from "lucide-react";
 function Analytics() {
   const [analytics, setAnalytics] = useState(null);
 
@@ -97,7 +98,7 @@ setLoading(false);
   if (loading) {
     return (
       <div className="page-placeholder">
-        <h1>ðŸ“ˆ Analytics</h1>
+        <h1><ChartNoAxesCombined size={25} aria-hidden="true" /> Analytics</h1>
         <p>Loading F1 analytics...</p>
       </div>
     );
@@ -106,8 +107,8 @@ setLoading(false);
   if (error && !analytics) {
     return (
       <div className="page-placeholder">
-        <h1>ðŸ“ˆ Analytics</h1>
-        <p>âŒ {error}</p>
+        <h1><ChartNoAxesCombined size={25} aria-hidden="true" /> Analytics</h1>
+        <p> {error}</p>
       </div>
     );
   }
@@ -130,10 +131,10 @@ setLoading(false);
 
       {/* HEADER */}
       <div className="analytics-header">
-        <h1>ðŸ“ˆ F1 Race Analytics</h1>
+        <h1><ChartNoAxesCombined size={25} aria-hidden="true" /> F1 Race Analytics</h1>
 
         <p>
-          {selectedSeason} {selectedTrack} â€” lap-by-lap race performance,
+          {selectedSeason} {selectedTrack} — lap-by-lap race performance,
           tire degradation, position changes, and winner probability analysis.
         </p>
       </div>
@@ -185,7 +186,7 @@ setLoading(false);
           )}
 
           {predictionError && !predictionLoading && (
-            <p>âŒ {predictionError}</p>
+            <p> {predictionError}</p>
           )}
 
           {prediction && !predictionLoading && (

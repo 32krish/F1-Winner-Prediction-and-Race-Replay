@@ -1,4 +1,4 @@
-"""Historical data collection with FastF1 + robust synthetic fallback."""
+﻿"""Historical data collection with FastF1 + robust synthetic fallback."""
 
 from __future__ import annotations
 
@@ -199,14 +199,12 @@ class FastF1DataCollector:
         """Return the latest known driver/team pool for a season."""
 
         if not self.fastf1_available:
-            return pd.DataFrame(
-                columns=["driver", "team"]
-            )
+            self.logger.warning("FastF1 is unavailable; no verified driver pool for %s.", season)
+            return pd.DataFrame(columns=["driver", "team"])
 
         try:
             schedule = fastf1.get_event_schedule(
-                season,
-                include_testing=False,
+                season, include_testing=False
             )
 
             schedule = schedule.dropna(
@@ -214,33 +212,20 @@ class FastF1DataCollector:
             ).copy()
 
             schedule["EventDate"] = pd.to_datetime(
-                schedule["EventDate"],
-                errors="coerce",
+                schedule["EventDate"], errors="coerce"
             )
 
             schedule = schedule.dropna(
                 subset=["EventDate"]
-            ).sort_values(
-                "EventDate",
-                ascending=False,
-            )
+            ).sort_values("EventDate", ascending=False)
 
-            # Search from the latest event backwards.
-            # The first successfully loaded race is the
-            # latest completed race with usable results.
             for _, event in schedule.iterrows():
-
-                event_name = str(
-                    event["EventName"]
-                )
+                event_name = str(event["EventName"])
 
                 try:
                     session = fastf1.get_session(
-                        season,
-                        event_name,
-                        "R",
+                        season, event_name, "R"
                     )
-
                     session.load(
                         telemetry=False,
                         weather=False,
@@ -253,71 +238,48 @@ class FastF1DataCollector:
                     if results is None or results.empty:
                         continue
 
-                    if "Abbreviation" not in results.columns:
+                    if not {"Abbreviation", "TeamName"}.issubset(results.columns):
                         continue
 
                     pool = results[
                         ["Abbreviation", "TeamName"]
                     ].copy()
 
-                    pool = pool.rename(
-                        columns={
-                            "Abbreviation": "driver",
-                            "TeamName": "team",
-                        }
-                    )
-
-                    pool["driver"] = (
-                        pool["driver"]
-                        .astype(str)
-                        .str.strip()
-                    )
-
-                    pool["team"] = (
-                        pool["team"]
-                        .astype(str)
-                        .str.strip()
-                    )
+                    pool.columns = ["driver", "team"]
+                    pool["driver"] = pool["driver"].astype(str).str.strip()
+                    pool["team"] = pool["team"].astype(str).str.strip()
 
                     pool = pool[
                         (pool["driver"] != "")
                         & (pool["driver"] != "nan")
-                    ]
-
-                    pool = pool.drop_duplicates(
+                    ].drop_duplicates(
                         subset=["driver"]
                     ).reset_index(drop=True)
 
                     if not pool.empty:
                         self.logger.info(
                             "Current driver pool for %s obtained from %s: %s drivers.",
-                            season,
-                            event_name,
-                            len(pool),
+                            season, event_name, len(pool),
                         )
-
                         return pool
 
                 except Exception as error:
                     self.logger.debug(
                         "Could not use %s %s for driver pool: %s",
-                        season,
-                        event_name,
-                        error,
+                        season, event_name, error,
                     )
-                    continue
 
         except Exception as error:
             self.logger.warning(
                 "Could not determine current driver pool for %s: %s",
-                season,
-                error,
+                season, error,
             )
 
-        return pd.DataFrame(
-            columns=["driver", "team"]
+        self.logger.warning(
+            "No verified driver pool is available for season %s.", season
         )
 
+        return pd.DataFrame(columns=["driver", "team"])
     def collect_historical_data(
         self,
         end_season: int,

@@ -1428,6 +1428,8 @@ def get_replay_data(request: ReplayRequest):
     
     except Exception as error:
 
+        traceback.print_exc()
+
         raise HTTPException(
             status_code=500,
             detail=str(error),
