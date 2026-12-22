@@ -988,13 +988,91 @@ def predict_winner(request: PredictionRequest):
 
 
         # --------------------------------------------------------
+        # TEMPORARY CROSS-ENVIRONMENT DIAGNOSTICS
+        # --------------------------------------------------------
+
+        def get_target_race_rows(df):
+            if not {
+                "season",
+                "track_name",
+                "driver",
+            }.issubset(df.columns):
+                return df.iloc[0:0].copy()
+
+            season_values = pd.to_numeric(
+                df["season"],
+                errors="coerce",
+            )
+
+            track_values = (
+                df["track_name"]
+                .astype(str)
+                .str.strip()
+                .str.lower()
+            )
+
+            return df[
+                (season_values == request.season)
+                & (track_values == request.track.strip().lower())
+            ].copy()
+
+        raw_target_rows = get_target_race_rows(
+            collected.race_df
+        )
+
+        prepared_target_rows = get_target_race_rows(
+            prepared.race_df
+        )
+
+        diagnostics = {
+            "data_source": str(collected.source),
+
+            "raw_race_rows": int(len(collected.race_df)),
+            "prepared_race_rows": int(len(prepared.race_df)),
+
+            "raw_target_race_rows": int(len(raw_target_rows)),
+            "prepared_target_race_rows": int(len(prepared_target_rows)),
+
+            "raw_target_drivers": sorted(
+                raw_target_rows["driver"]
+                .dropna()
+                .astype(str)
+                .unique()
+                .tolist()
+            ),
+
+            "prepared_target_drivers": sorted(
+                prepared_target_rows["driver"]
+                .dropna()
+                .astype(str)
+                .unique()
+                .tolist()
+            ),
+
+            "candidate_drivers": sorted(
+                candidate_grid["driver"]
+                .dropna()
+                .astype(str)
+                .unique()
+                .tolist()
+            ),
+
+            "raw_actual_winner": actual_winner,
+            "raw_actual_team": actual_team,
+
+            "target_race_detected": not prepared_target_rows.empty,
+        }
+
+
+
+        # --------------------------------------------------------
         # 8. Return JSON
 
         # --------------------------------------------------------
 
-        return {
-
+        return{
             "status": "success",
+            "diagnostics": diagnostics,
 
             "race": {
 
