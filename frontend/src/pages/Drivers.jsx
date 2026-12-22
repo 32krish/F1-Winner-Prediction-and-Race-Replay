@@ -209,7 +209,7 @@ function Drivers() {
         </div>
 
         <div className="driver-summary-card">
-          <span>âš¡</span>
+          <span>⚡</span>
 
           <div>
             <strong>ML</strong>
@@ -323,8 +323,8 @@ function Drivers() {
                     }}
                   >
                     {selectedDriver?.driver === driver.driver
-                      ? "Hide Analytics â†‘"
-                      : "View Analytics â†’"}
+                      ? "Hide Analytics ↑"
+                      : "View Analytics →"}
                   </button>
 
                 </div>
@@ -359,7 +359,7 @@ function Drivers() {
                         className="close-driver-panel"
                         onClick={() => setSelectedDriver(null)}
                       >
-                        âœ• Close
+                        ✕ Close
                       </button>
 
                     </div>

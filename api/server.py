@@ -1212,6 +1212,28 @@ def get_replay_data(request: ReplayRequest):
 
         project_root = Path(__file__).resolve().parent.parent
 
+        # Serve the pre-generated default Austrian GP simulation.
+        if (
+            request.mode == "simulation"
+            and request.season == 2026
+            and request.track == "Austrian Grand Prix"
+            and request.seed == 42
+        ):
+            import json
+
+            cache_path = (
+                project_root
+                / "artifacts"
+                / "2026_austrian_replay_cache.json"
+            )
+
+            if cache_path.is_file():
+                return json.loads(
+                    cache_path.read_text(encoding="utf-8-sig")
+                )
+
+
+
         # --------------------------------------------------------
 
         # Historical replay
