@@ -9,9 +9,11 @@
 from pathlib import Path
 
 import subprocess
-
+import pandas as pd
 import sys
 import traceback
+import hashlib
+from importlib.metadata import version, PackageNotFoundError
 
 # ============================================================
 
@@ -68,6 +70,50 @@ app = FastAPI(
     version="1.0.0",
 
 )
+
+
+@app.get("/api/diagnostics")
+def get_diagnostics():
+    """Return safe deployment diagnostics for reproducibility checks."""
+
+    model_path = ARTIFACTS_DIR / "winner_model.joblib"
+
+    model_hash = None
+
+    if model_path.is_file():
+        with model_path.open("rb") as model_file:
+            model_hash = hashlib.sha256(
+                model_file.read()
+            ).hexdigest()
+
+    packages = [
+        "fastf1",
+        "numpy",
+        "pandas",
+        "scikit-learn",
+        "torch",
+        "joblib",
+    ]
+
+    package_versions = {}
+
+    for package in packages:
+        try:
+            package_versions[package] = version(package)
+        except PackageNotFoundError:
+            package_versions[package] = "NOT INSTALLED"
+
+    return {
+        "status": "success",
+        "deployment_commit": (
+            __import__("os").environ.get("RENDER_GIT_COMMIT")
+            or "UNAVAILABLE"
+        ),
+        "winner_model_exists": model_path.is_file(),
+        "winner_model_sha256": model_hash,
+        "package_versions": package_versions,
+    }
+
 
 # ============================================================
 
@@ -892,15 +938,21 @@ def predict_winner(request: PredictionRequest):
 
         # --------------------------------------------------------
 
-        # 8. Get actual race winner from collected FastF1 data
+        # 8. Get official actual race winner from collected FastF1 data
+
         # --------------------------------------------------------
         actual_winner = None
         actual_team = None
 
         if str(collected.source).lower() == "fastf1":
             race_df = collected.race_df
+
             required_actual_columns = {
-                "season", "track_name", "driver", "team", "finish_position"
+                "season",
+                "track_name",
+                "driver",
+                "team",
+                "finish_position",
             }
 
             if required_actual_columns.issubset(race_df.columns):
@@ -913,24 +965,18 @@ def predict_winner(request: PredictionRequest):
                 ].copy()
 
                 if not actual_race.empty:
-                    actual_race["_finish_position_numeric"] = actual_race[
-                        "finish_position"
-                    ].apply(
-                        lambda value: (
-                            float(value)
-                            if str(value).strip() not in {"", "nan", "None"}
-                            else float("inf")
-                        )
+                    actual_race["finish_position_numeric"] = pd.to_numeric(
+                        actual_race["finish_position"],
+                        errors="coerce",
                     )
-                    actual_race = actual_race.sort_values(
-                        "_finish_position_numeric"
-                    )
-                    actual_race = actual_race[
-                        actual_race["_finish_position_numeric"] < float("inf")
+
+                    official_winner = actual_race[
+                        actual_race["finish_position_numeric"] == 1
                     ]
 
-                    if not actual_race.empty:
-                        winner_row = actual_race.iloc[0]
+                    if not official_winner.empty:
+                        winner_row = official_winner.iloc[0]
+
                         actual_winner = str(winner_row["driver"])
                         actual_team = str(winner_row["team"])
 
@@ -939,6 +985,7 @@ def predict_winner(request: PredictionRequest):
             if actual_winner is None
             else predicted["driver"] == actual_winner
         )
+
 
         # --------------------------------------------------------
         # 8. Return JSON
