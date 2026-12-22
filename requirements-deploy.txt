@@ -1,12 +1,12 @@
-fastapi>=0.115.0
-uvicorn[standard]>=0.30.0
-fastf1>=3.4.0
-numpy>=1.26.0
-pandas>=2.2.0
+fastapi==0.141.1
+uvicorn[standard]==0.53.0
+fastf1==3.8.2
+numpy==2.4.4
+pandas==2.3.3
 scikit-learn==1.8.0
-joblib>=1.4.0
-tqdm>=4.66.0
-pillow>=10.0.0
-matplotlib>=3.8.0
+joblib==1.5.3
+tqdm==4.67.3
+pillow==11.3.0
+matplotlib==3.10.8
 --extra-index-url https://download.pytorch.org/whl/cpu
 torch==2.11.0+cpu
