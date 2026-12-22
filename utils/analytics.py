@@ -1,4 +1,4 @@
-"""Post-race analytics and chart generation."""
+﻿"""Post-race analytics and chart generation."""
 
 from __future__ import annotations
 
@@ -73,15 +73,69 @@ class RaceAnalytics:
 
         return paths
 
+    def _get_normal_lap_data(self, lap_df: pd.DataFrame) -> pd.DataFrame:
+        """Return valid non-pit laps for pace comparison."""
+
+        if lap_df.empty:
+            return lap_df.copy()
+
+        data = lap_df.copy()
+
+        data["lap_time_s"] = pd.to_numeric(
+            data["lap_time_s"], errors="coerce"
+        )
+        data["lap"] = pd.to_numeric(
+            data["lap"], errors="coerce"
+        )
+
+        valid = (
+            np.isfinite(data["lap_time_s"])
+            & np.isfinite(data["lap"])
+            & (data["lap_time_s"] > 0)
+            & (data["lap"] > 0)
+        )
+
+        if "pit_stop" in data.columns:
+            pit_values = data["pit_stop"].fillna(False)
+
+            if pit_values.dtype == object:
+                is_pit_stop = (
+                    pit_values.astype(str)
+                    .str.strip()
+                    .str.lower()
+                    .isin(["true", "1", "yes"])
+                )
+            else:
+                is_pit_stop = pit_values.astype(bool)
+
+            valid &= ~is_pit_stop
+
+        clean = data.loc[valid].copy()
+
+        if not clean.empty:
+            # Calculate a robust baseline separately for each driver.
+            driver_median = clean.groupby("driver")["lap_time_s"].transform("median")
+
+            # Remove extreme pace outliers without changing source data.
+            allowed_deviation = np.maximum(8.0, driver_median * 0.10)
+
+            clean = clean[
+                clean["lap_time_s"] <= driver_median + allowed_deviation
+            ].copy()
+
+        return clean.sort_values(["driver", "lap"]).copy()
+
     def _plot_lap_time_comparison(
         self,
         lap_df: pd.DataFrame,
         top_drivers: list[str],
     ) -> Path:
+        plot_df = self._get_normal_lap_data(lap_df)
+
         fig, ax = plt.subplots(figsize=(12, 6))
 
         for driver in top_drivers:
-            driver_df = lap_df[lap_df["driver"] == driver]
+            driver_df = plot_df[plot_df["driver"] == driver]
 
             ax.plot(
                 driver_df["lap"],
@@ -114,10 +168,12 @@ class RaceAnalytics:
         lap_df: pd.DataFrame,
         top_drivers: list[str],
     ) -> Path:
+        plot_df = lap_df.copy()
+
         fig, ax = plt.subplots(figsize=(12, 6))
 
         for driver in top_drivers:
-            driver_df = lap_df[lap_df["driver"] == driver]
+            driver_df = plot_df[plot_df["driver"] == driver]
 
             ax.plot(
                 driver_df["lap"],
@@ -151,10 +207,12 @@ class RaceAnalytics:
         lap_df: pd.DataFrame,
         top_drivers: list[str],
     ) -> Path:
+        plot_df = lap_df.copy()
+
         fig, ax = plt.subplots(figsize=(12, 6))
 
         for driver in top_drivers:
-            driver_df = lap_df[lap_df["driver"] == driver]
+            driver_df = plot_df[plot_df["driver"] == driver]
 
             ax.plot(
                 driver_df["lap"],
@@ -439,10 +497,10 @@ class RaceAnalytics:
             return None
 
         try:
-            data = lap_df[
-                lap_df["driver"].isin(
-                    top_drivers
-                )
+            data = self._get_normal_lap_data(lap_df)
+
+            data = data[
+                data["driver"].isin(top_drivers)
             ].copy()
 
             if data.empty:

@@ -772,21 +772,68 @@ def predict_winner(request: PredictionRequest):
 
         if collected.race_df.empty:
 
-            raise ValueError(
-
-                "FastF1 returned an empty race dataset."
-
-            )
+            raise HTTPException(status_code=422, detail="FastF1 returned an empty race dataset.")
 
         if collected.lap_df.empty:
 
-            raise ValueError(
-
-                "FastF1 returned an empty lap dataset."
-
-            )
+            raise HTTPException(status_code=422, detail="FastF1 returned an empty lap dataset.")
 
         # --------------------------------------------------------
+
+        # --------------------------------------------------------
+        # 2A. Validate requested race data
+        # --------------------------------------------------------
+
+        def filter_target_race(df):
+            required_columns = {"season", "track_name"}
+
+            if not required_columns.issubset(df.columns):
+                return df.iloc[0:0].copy()
+
+            seasons = pd.to_numeric(df["season"], errors="coerce")
+            tracks = (
+                df["track_name"]
+                .astype(str)
+                .str.strip()
+                .str.lower()
+            )
+
+            return df[
+                (seasons == request.season)
+                & (tracks == request.track.strip().lower())
+            ].copy()
+
+        target_race_df = filter_target_race(collected.race_df)
+        target_lap_df = filter_target_race(collected.lap_df)
+
+        if target_race_df.empty:
+            raise HTTPException(
+                status_code=422,
+                detail=f"No race data found for {request.season} {request.track}.",
+            )
+
+        if target_lap_df.empty:
+            raise HTTPException(
+                status_code=422,
+                detail=f"No lap data found for {request.season} {request.track}.",
+            )
+
+        if "lap" not in target_lap_df.columns:
+            raise HTTPException(
+                status_code=422,
+                detail="Collected lap dataset is missing the lap column.",
+            )
+
+        valid_laps = pd.to_numeric(
+            target_lap_df["lap"],
+            errors="coerce",
+        ).notna()
+
+        if not valid_laps.any():
+            raise HTTPException(
+                status_code=422,
+                detail="No valid lap records found for the requested race.",
+            )
 
         # 3. Prepare data
 
@@ -1127,6 +1174,9 @@ def predict_winner(request: PredictionRequest):
             },
 
         }
+
+    except HTTPException:
+        raise
 
     except Exception as error:
 

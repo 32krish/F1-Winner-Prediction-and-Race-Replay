@@ -298,7 +298,7 @@ def main() -> None:
 
     if args.export_analytics:
         analytics = RaceAnalytics()
-        generated = analytics.generate_all(simulation_result, winner_probs)
+        generated = analytics.generate_all(leaderboard_result, winner_probs)
         print("\nGenerated Analytics")
         for name, path in generated.items():
             print(f"- {name}: {path}")
