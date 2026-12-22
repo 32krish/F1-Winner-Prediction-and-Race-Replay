@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 import re
 from typing import Iterable
 
@@ -27,6 +28,184 @@ class RealRaceInfo:
 
 
 def build_real_race_result(
+    season: int,
+    track_name: str,
+    track_profile: TrackProfile,
+) -> tuple[RaceSimulationResult, RealRaceInfo]:
+    """Prefer bundled CSV data; use FastF1 only when unavailable."""
+    result = _load_precomputed_race(season, track_name, track_profile)
+    if result is not None:
+        return result
+
+    return _build_from_fastf1(season, track_name, track_profile)
+
+
+def _load_precomputed_race(
+    season: int,
+    track_name: str,
+    track_profile: TrackProfile,
+) -> tuple[RaceSimulationResult, RealRaceInfo] | None:
+    """Build historical replay from bundled Austrian GP CSV files."""
+    root = Path(__file__).resolve().parent.parent / "data" / "precomputed"
+    race_path = root / "austrian_gp_races_2022_2026.csv"
+    lap_path = root / "austrian_gp_laps_2022_2026.csv"
+
+    if "austrian" not in _normalize_text(track_name):
+        return None
+    if not race_path.is_file() or not lap_path.is_file():
+        return None
+
+    races = pd.read_csv(race_path)
+    laps = pd.read_csv(lap_path)
+
+    race_required = {
+        "season", "event_name", "driver", "team", "finish_position",
+        "grid_position", "laps_completed", "pit_stop_count", "best_lap_time_s"
+    }
+    lap_required = {
+        "season", "event_name", "driver", "lap", "lap_time_s", "position",
+        "compound", "tire_life", "pit_stop", "weather_temp_c",
+        "weather_rainfall_mm"
+    }
+
+    if not race_required.issubset(races.columns):
+        raise RuntimeError(f"Race CSV missing columns: {race_required - set(races.columns)}")
+    if not lap_required.issubset(laps.columns):
+        raise RuntimeError(f"Lap CSV missing columns: {lap_required - set(laps.columns)}")
+
+    races["season"] = pd.to_numeric(races["season"], errors="coerce")
+    laps["season"] = pd.to_numeric(laps["season"], errors="coerce")
+    races = races[races["season"] == season].copy()
+    laps = laps[laps["season"] == season].copy()
+
+    if races.empty or laps.empty:
+        return None
+
+    events = races["event_name"].dropna().astype(str).unique().tolist()
+    event = _best_event_match(events, _aliases(track_name))
+    if event is None:
+        return None
+
+    races = races[races["event_name"].astype(str) == event].copy()
+    laps = laps[laps["event_name"].astype(str) == event].copy()
+
+    if races.empty or laps.empty:
+        return None
+
+    weather_temp = pd.to_numeric(laps["weather_temp_c"], errors="coerce").mean()
+    weather_rain = pd.to_numeric(laps["weather_rainfall_mm"], errors="coerce").mean()
+    weather_temp = float(weather_temp) if np.isfinite(weather_temp) else 28.0
+    weather_rain = float(weather_rain) if np.isfinite(weather_rain) else 0.0
+
+    lap_records = {}
+    standings_rows = []
+    pit_events = []
+
+    races["finish_position"] = pd.to_numeric(races["finish_position"], errors="coerce")
+    races = races.sort_values(["finish_position", "driver"])
+
+    for _, row in races.iterrows():
+        driver = str(row["driver"]).strip()
+        driver_laps = laps[laps["driver"].astype(str).str.strip() == driver].copy()
+        driver_laps["lap"] = pd.to_numeric(driver_laps["lap"], errors="coerce")
+        driver_laps["lap_time_s"] = pd.to_numeric(driver_laps["lap_time_s"], errors="coerce")
+        driver_laps = driver_laps.dropna(subset=["lap"]).sort_values("lap")
+
+        tire_values = pd.to_numeric(driver_laps["tire_life"], errors="coerce")
+        max_tire_life = max(1.0, float(tire_values.max())) if tire_values.notna().any() else 1.0
+
+        snapshots = []
+        cumulative = 0.0
+
+        for _, lap in driver_laps.iterrows():
+            lap_no = _safe_int(lap["lap"], 0)
+            lap_time = lap["lap_time_s"]
+            if lap_no <= 0 or not np.isfinite(lap_time) or lap_time <= 0:
+                continue
+
+            cumulative += float(lap_time)
+            tire_life = pd.to_numeric(lap["tire_life"], errors="coerce")
+            if not np.isfinite(tire_life):
+                tire_life = float(lap_no)
+
+            pit_value = str(lap["pit_stop"]).strip().lower()
+            pit_stop = pit_value in {"true", "1", "yes", "y"}
+            if pit_stop:
+                pit_events.append((lap_no, driver))
+
+            snapshots.append(
+                LapSnapshot(
+                    lap=lap_no,
+                    lap_time_s=float(lap_time),
+                    cumulative_time_s=float(cumulative),
+                    position=_safe_int(lap["position"], 20),
+                    tire_compound=_normalize_compound(lap["compound"]),
+                    tire_wear=float(np.clip(float(tire_life) / max_tire_life, 0, 1)),
+                    pit_stop=pit_stop,
+                    weather_temp_c=weather_temp,
+                    rainfall_mm=weather_rain,
+                    safety_car_active=False,
+                    speed_kmh=float(track_profile.length_km) * 3600.0 / float(lap_time),
+                )
+            )
+
+        if not snapshots:
+            continue
+
+        lap_records[driver] = snapshots
+        completed = _safe_int(row["laps_completed"], snapshots[-1].lap)
+        finish = _safe_int(row["finish_position"], 99)
+
+        standings_rows.append({
+            "position": finish,
+            "driver": driver,
+            "team": str(row["team"]),
+            "total_time_s": snapshots[-1].cumulative_time_s,
+            "gap_to_leader_s": 0.0,
+            "pit_stops": _safe_int(row["pit_stop_count"], 0),
+            "best_lap_s": min(s.lap_time_s for s in snapshots),
+            "completed_laps": completed,
+            "status": "UNKNOWN",
+        })
+
+    if not standings_rows:
+        return None
+
+    standings = pd.DataFrame(standings_rows).sort_values(
+        ["position", "total_time_s", "driver"]
+    ).reset_index(drop=True)
+
+    leader_time = float(standings.iloc[0]["total_time_s"])
+    leader_laps = int(standings["completed_laps"].max())
+    standings["gap_to_leader_s"] = [
+        0.0 if int(r.position) == 1 else
+        (float(r.total_time_s) - leader_time if int(r.completed_laps) >= leader_laps else np.nan)
+        for r in standings.itertuples()
+    ]
+
+    winner_probs = _build_winner_probs_from_standings(standings)
+    total_laps = max(s.lap for records in lap_records.values() for s in records)
+    replay_events = [
+        f"Lap {lap_no}: {driver} pit stop"
+        for lap_no, driver in sorted(pit_events)
+    ]
+
+    result = RaceSimulationResult(
+        track_name=event,
+        total_laps=int(total_laps),
+        standings=standings[
+            ["position", "driver", "team", "total_time_s", "gap_to_leader_s",
+             "pit_stops", "best_lap_s", "completed_laps", "status"]
+        ],
+        lap_records=lap_records,
+        events=replay_events,
+        winner_probabilities=winner_probs,
+    )
+
+    return result, RealRaceInfo(season=season, event_name=event)
+
+
+def _build_from_fastf1(
     season: int,
     track_name: str,
     track_profile: TrackProfile,

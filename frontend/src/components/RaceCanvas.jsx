@@ -2324,10 +2324,37 @@ function RaceCanvas({ replayData, replayStartTime }) {
             ctx.textAlign =
               "right";
 
+            const finalStanding = (replayData?.standings || []).find(
+              (item) => item.driver === driver.driver
+            );
+
+            const completedLaps = safeNumber(
+              finalStanding?.completed_laps,
+              driver.completed_laps ?? driver.laps?.length ?? 0
+            );
+
+            const leaderCompletedLaps = Math.max(
+              0,
+              ...(replayData?.standings || []).map((item) =>
+                safeNumber(item.completed_laps, 0)
+              )
+            );
+
+            const finalGap = Number(finalStanding?.gap_to_leader_s);
+
+            const finalGapLabel =
+              index === 0
+                ? "WINNER"
+                : completedLaps < leaderCompletedLaps
+                ? `+${leaderCompletedLaps - completedLaps} LAP${
+                    leaderCompletedLaps - completedLaps === 1 ? "" : "S"
+                  }`
+                : Number.isFinite(finalGap) && finalGap > 0
+                ? `+${finalGap.toFixed(3)}s`
+                : "FINISHED";
+
             ctx.fillText(
-              finalState.pit
-                ? "FINISHED"
-                : "FINISHED",
+              finalGapLabel,
               boxX +
                 boxWidth -
                 35,
@@ -3010,6 +3037,24 @@ function RaceCanvas({ replayData, replayStartTime }) {
                 (leader?.state?.progressLaps || 0) -
                 (driver?.state?.progressLaps || 0);
 
+              const finalStanding = (replayData?.standings || []).find(
+                (item) => item.driver === driver.driver
+              );
+
+              const leaderCompletedLaps = Math.max(
+                0,
+                ...(replayData?.standings || []).map((item) =>
+                  safeNumber(item.completed_laps, 0)
+                )
+              );
+
+              const driverCompletedLaps = safeNumber(
+                finalStanding?.completed_laps,
+                driver.completed_laps ?? driver.laps?.length ?? 0
+              );
+
+              const finalGap = Number(finalStanding?.gap_to_leader_s);
+
               return (
                 <div
                   className={`live-timing-row ${
@@ -3051,9 +3096,20 @@ function RaceCanvas({ replayData, replayStartTime }) {
                   <span className="live-timing-gap">
                     {index === 0
                       ? "LEADER"
+                      : currentRaceStateRef.current.finished
+                      ? driverCompletedLaps < leaderCompletedLaps
+                        ? `+${leaderCompletedLaps - driverCompletedLaps} LAP${
+                            leaderCompletedLaps - driverCompletedLaps === 1 ? "" : "S"
+                          }`
+                        : Number.isFinite(finalGap) && finalGap > 0
+                        ? `+${finalGap.toFixed(3)}s`
+                        : "FINISHED"
                       : progressGap >= 1
                       ? `+${progressGap.toFixed(1)}L`
-                      : `+${Math.max(0.01, progressGap * 60).toFixed(2)}s`}
+                      : `+${Math.max(
+                          0.01,
+                          progressGap * Math.max(1, leader?.state?.lapTime || 60)
+                        ).toFixed(2)}s`}
                   </span>
                 </div>
               );
