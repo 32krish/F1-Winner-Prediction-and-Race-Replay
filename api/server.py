@@ -570,11 +570,9 @@ def get_analytics(
         )
 
         generated = analytics.generate_all(
-
             simulation_result,
-
             winner_probs,
-
+            include_animation=False,
         )
 
         # ------------------------------------------------------------
