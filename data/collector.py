@@ -198,8 +198,56 @@ class FastF1DataCollector:
     def get_current_driver_pool(self, season: int) -> pd.DataFrame:
         """Return the latest known driver/team pool for a season."""
 
+        # Prefer a verified local roster before making FastF1 API requests.
+        roster_path = (
+            Path(__file__).resolve().parent
+            / "driver_rosters"
+            / f"{season}.csv"
+        )
+
+        if roster_path.is_file():
+            try:
+                pool = pd.read_csv(roster_path)
+                required = {"driver", "team"}
+
+                if not required.issubset(pool.columns):
+                    raise ValueError("Roster must contain driver and team columns.")
+
+                pool = pool[["driver", "team"]].copy()
+                pool["driver"] = pool["driver"].astype(str).str.strip()
+                pool["team"] = pool["team"].astype(str).str.strip()
+
+                pool = pool[
+                    pool["driver"].ne("")
+                    & pool["team"].ne("")
+                    & pool["driver"].ne("nan")
+                    & pool["team"].ne("nan")
+                ].drop_duplicates(subset=["driver"]).reset_index(drop=True)
+
+                if len(pool) < 16:
+                    raise ValueError(
+                        f"Roster contains only {len(pool)} valid drivers."
+                    )
+
+                self.logger.info(
+                    "Loaded verified local driver roster for %s: %s drivers.",
+                    season,
+                    len(pool),
+                )
+                return pool
+
+            except Exception as error:
+                self.logger.warning(
+                    "Could not load local driver roster for %s: %s",
+                    season,
+                    error,
+                )
+
         if not self.fastf1_available:
-            self.logger.warning("FastF1 is unavailable; no verified driver pool for %s.", season)
+            self.logger.warning(
+                "FastF1 is unavailable; no verified driver pool for %s.",
+                season,
+            )
             return pd.DataFrame(columns=["driver", "team"])
 
         try:
