@@ -410,7 +410,6 @@ class FastF1DataCollector:
         lap_rows: list[dict] = []
 
         consecutive_failures = 0
-        max_consecutive_failures = 3
 
         for season in seasons:
 
@@ -428,14 +427,6 @@ class FastF1DataCollector:
                 )
 
                 consecutive_failures += 1
-
-                if consecutive_failures >= max_consecutive_failures:
-                    self.logger.warning(
-                        "Aborting FastF1 collection early after %s consecutive failures.",
-                        consecutive_failures,
-                    )
-                    break
-
                 continue
 
             for _, event in schedule.iterrows():
@@ -490,13 +481,6 @@ class FastF1DataCollector:
 
                     consecutive_failures += 1
 
-                    if consecutive_failures >= max_consecutive_failures:
-                        self.logger.warning(
-                            "Aborting FastF1 collection early after %s consecutive failures.",
-                            consecutive_failures,
-                        )
-                        break
-
                     continue
 
                 try:
@@ -513,13 +497,6 @@ class FastF1DataCollector:
 
                     consecutive_failures += 1
 
-                    if consecutive_failures >= max_consecutive_failures:
-                        self.logger.warning(
-                            "Aborting FastF1 collection early after %s consecutive failures.",
-                            consecutive_failures,
-                        )
-                        break
-
                     continue
 
                 if (
@@ -529,14 +506,10 @@ class FastF1DataCollector:
                     or laps.empty
                 ):
                     consecutive_failures += 1
-
-                    if (
-                        consecutive_failures
-                        >= max_consecutive_failures
-                    ):
-                        break
-
                     continue
+
+                # Reset after successfully loading a valid race session.
+                consecutive_failures = 0
 
                 weather_temp, rainfall = (
                     self._extract_weather_snapshot(
