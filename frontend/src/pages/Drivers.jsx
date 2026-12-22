@@ -18,6 +18,7 @@ const driverNames = {
   HUL: "Nico Hulkenberg",
   TSU: "Yuki Tsunoda",
   LAW: "Liam Lawson",
+  LIN: "Arvid Lindblad",
   STR: "Lance Stroll",
   BEA: "Oliver Bearman",
   HAD: "Isack Hadjar",
@@ -90,7 +91,7 @@ function getRaceOutlook(rank, gridPosition) {
   return "Model rank matches the driver's starting grid position.";
 }
 
-function Drivers() {
+function Drivers({ active }) {
   const [drivers, setDrivers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -98,13 +99,19 @@ function Drivers() {
   const [predictionVsActual, setPredictionVsActual] = useState(null);
 
   useEffect(() => {
+    if (!active) return;
+
     setLoading(true);
     setError("");
+    setSelectedDriver(null);
 
-    const savedResult =
-      localStorage.getItem("f1_prediction_result");
+    const savedResult = localStorage.getItem(
+      "f1_prediction_result"
+    );
 
     if (!savedResult) {
+      setDrivers([]);
+      setPredictionVsActual(null);
       setError(
         "No prediction available. Please predict a winner from the Dashboard first."
       );
@@ -115,17 +122,23 @@ function Drivers() {
     try {
       const data = JSON.parse(savedResult);
 
-      setDrivers(data.drivers || []);
+      if (!Array.isArray(data.drivers) || data.drivers.length === 0) {
+        throw new Error("No driver prediction data found.");
+      }
+
+      setDrivers(data.drivers);
       setPredictionVsActual(
         data.prediction_vs_actual || null
       );
-      setLoading(false);
     } catch (err) {
-      console.error(err);
+      console.error("Drivers page loading error:", err);
+      setDrivers([]);
+      setPredictionVsActual(null);
       setError("Saved prediction data is invalid.");
+    } finally {
       setLoading(false);
     }
-  }, []);
+  }, [active]);
 
   if (loading) {
     return (

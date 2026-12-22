@@ -47,7 +47,7 @@ function App() {
 
       {visitedPages.includes("drivers") && (
         <div style={{ display: activePage === "drivers" ? "block" : "none" }}>
-          <Drivers />
+          <Drivers active={activePage === "drivers"} />
         </div>
       )}
     </div>
