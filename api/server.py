@@ -997,7 +997,7 @@ def predict_winner(request: PredictionRequest):
         actual_winner = None
         actual_team = None
 
-        if str(collected.source).lower() == "fastf1":
+        if str(collected.source).lower() in {"fastf1", "fastf1_precomputed"}:
             race_df = collected.race_df
 
             required_actual_columns = {

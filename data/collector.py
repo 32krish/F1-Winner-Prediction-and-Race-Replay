@@ -1,4 +1,4 @@
-﻿"""Historical data collection with FastF1 + robust synthetic fallback."""
+"""Historical data collection with FastF1 + robust synthetic fallback."""
 
 from __future__ import annotations
 
@@ -334,63 +334,81 @@ class FastF1DataCollector:
         seasons_back: int = 5,
         target_track: Optional[str] = None,
     ) -> CollectedData:
-        """Collect multiple seasons of race and lap records.
+        """Collect data using FastF1, precomputed data, or synthetic fallback."""
 
-        The method first attempts FastF1 collection. If unavailable or empty,
-        it falls back to synthetic data that preserves realistic race dynamics.
-        """
-
-        start_season = max(
-            2018,
-            end_season - seasons_back + 1,
-        )
-
-        seasons = list(
-            range(
-                start_season,
-                end_season + 1,
-            )
-        )
+        start_season = max(2018, end_season - seasons_back + 1)
+        seasons = list(range(start_season, end_season + 1))
 
         if self.fastf1_available:
-
             race_df, lap_df = self._collect_from_fastf1(
                 seasons,
                 target_track=target_track,
             )
 
             if not race_df.empty and not lap_df.empty:
-                self.logger.info(
-                    "Collected FastF1 data: %s race rows, %s lap rows.",
-                    len(race_df),
-                    len(lap_df),
+                if target_track:
+                    race_match = race_df[
+                        race_df["season"].eq(end_season)
+                        & race_df["track_name"].astype(str).str.casefold().eq(
+                            target_track.casefold()
+                        )
+                    ]
+
+                    lap_match = lap_df[
+                        lap_df["season"].eq(end_season)
+                        & lap_df["track_name"].astype(str).str.casefold().eq(
+                            target_track.casefold()
+                        )
+                    ]
+
+                    if not race_match.empty and not lap_match.empty:
+                        self.logger.info(
+                            "Collected FastF1 data: %s race rows, %s lap rows.",
+                            len(race_df),
+                            len(lap_df),
+                        )
+                        return CollectedData(
+                            race_df=race_df,
+                            lap_df=lap_df,
+                            source="fastf1",
+                        )
+
+                    self.logger.warning(
+                        "Requested race missing from FastF1 data. "
+                        "Checking precomputed data."
+                    )
+                else:
+                    return CollectedData(
+                        race_df=race_df,
+                        lap_df=lap_df,
+                        source="fastf1",
+                    )
+            else:
+                self.logger.warning(
+                    "FastF1 returned incomplete data. "
+                    "Checking precomputed data."
                 )
-
-                return CollectedData(
-                    race_df=race_df,
-                    lap_df=lap_df,
-                    source="fastf1",
-                )
-
-            self.logger.warning(
-                "FastF1 collection returned empty data. "
-                "Falling back to synthetic generation."
-            )
-
         else:
             self.logger.warning(
-                "FastF1 is unavailable. Using synthetic fallback data."
+                "FastF1 unavailable. Checking precomputed data."
             )
+
+        precomputed = self._load_precomputed_data(
+            seasons=seasons,
+            end_season=end_season,
+            target_track=target_track,
+        )
+
+        if precomputed is not None:
+            return precomputed
+
+        self.logger.warning(
+            "No suitable precomputed data found. Using synthetic fallback."
+        )
 
         race_df, lap_df = self._generate_synthetic_data(
             seasons,
             target_track=target_track,
-        )
-
-        self.logger.info(
-            "Generated synthetic data: %s race rows, %s lap rows.",
-            len(race_df),
-            len(lap_df),
         )
 
         return CollectedData(
@@ -399,6 +417,97 @@ class FastF1DataCollector:
             source="synthetic",
         )
 
+    def _load_precomputed_data(
+        self,
+        seasons: list[int],
+        end_season: int,
+        target_track: Optional[str],
+    ) -> Optional[CollectedData]:
+        """Load verified precomputed Austrian GP FastF1 records."""
+
+        if not target_track:
+            return None
+
+        if target_track.casefold() != "austrian grand prix":
+            return None
+
+        precomputed_dir = (
+            Path(__file__).resolve().parent / "precomputed"
+        )
+
+        race_path = precomputed_dir / "austrian_gp_races_2022_2026.csv"
+        lap_path = precomputed_dir / "austrian_gp_laps_2022_2026.csv"
+
+        if not race_path.is_file() or not lap_path.is_file():
+            self.logger.warning("Precomputed CSV files are missing.")
+            return None
+
+        try:
+            race_df = pd.read_csv(race_path)
+            lap_df = pd.read_csv(lap_path)
+
+            missing_race = set(RACE_COLUMNS) - set(race_df.columns)
+            missing_lap = set(LAP_COLUMNS) - set(lap_df.columns)
+
+            if missing_race or missing_lap:
+                self.logger.error(
+                    "Precomputed schema mismatch. Race missing: %s; "
+                    "Lap missing: %s",
+                    sorted(missing_race),
+                    sorted(missing_lap),
+                )
+                return None
+
+            race_df = race_df[
+                race_df["season"].isin(seasons)
+            ].copy()
+
+            lap_df = lap_df[
+                lap_df["season"].isin(seasons)
+            ].copy()
+
+            race_mask = (
+                race_df["season"].eq(end_season)
+                & race_df["track_name"].astype(str).str.casefold().eq(
+                    target_track.casefold()
+                )
+            )
+
+            lap_mask = (
+                lap_df["season"].eq(end_season)
+                & lap_df["track_name"].astype(str).str.casefold().eq(
+                    target_track.casefold()
+                )
+            )
+
+            if not race_mask.any() or not lap_mask.any():
+                self.logger.warning(
+                    "Precomputed data does not contain %s %s.",
+                    end_season,
+                    target_track,
+                )
+                return None
+
+            race_df["source"] = "fastf1_precomputed"
+            lap_df["source"] = "fastf1_precomputed"
+
+            self.logger.info(
+                "Loaded precomputed data: %s race rows, %s lap rows.",
+                len(race_df),
+                len(lap_df),
+            )
+
+            return CollectedData(
+                race_df=race_df,
+                lap_df=lap_df,
+                source="fastf1_precomputed",
+            )
+
+        except Exception:
+            self.logger.exception(
+                "Failed to load precomputed Austrian GP data."
+            )
+            return None
     def _collect_from_fastf1(
         self,
         seasons: list[int],
