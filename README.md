@@ -46,6 +46,41 @@ GridLogic also exposes analytics through a web application, with a React fronten
 
 The deployed application uses **Vercel** for the frontend and **Render** for the backend API.
 
+
+## Screenshots & Application Preview
+
+### 1. Main Dashboard
+![GridLogic Dashboard](screenshots/dashboard.png)
+
+### 2. Prediction Dashboard
+![Race Predictions](screenshots/dashboard-predictions.png)
+
+### 3. Drivers Overview
+![Drivers Overview](screenshots/drivers-overview.png)
+
+### 4. Individual Driver Analytics
+![Individual Driver Analytics](screenshots/individual-driver-analytics.png)
+
+### 5. Race Analytics
+![Lap Time Comparison](screenshots/lap-time-comparison.png)
+
+![Tire Degradation](screenshots/tire-degradation-analysis.png)
+
+![Position Changes](screenshots/position-changes-by-lap.png)
+
+![Winner Probability](screenshots/predicted-winner-probability.png)
+
+### 6. Race Replay Configuration
+![Replay Configuration](screenshots/replay-configuration.png)
+
+### 7. Race Simulation
+![Race Simulation](screenshots/simulation-replay.png)
+
+### 8. Race Events
+![Race Events](screenshots/simulation-race-events.png)
+
+---
+
 ## Key Features
 
 ### 1. Formula 1 data collection and preparation
